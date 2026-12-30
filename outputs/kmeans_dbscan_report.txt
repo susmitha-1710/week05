@@ -1,0 +1,8 @@
+30-point K-means vs DBSCAN experiment
+Seed=42; KMeans(n_clusters=3, n_init=10); DBSCAN(eps=0.65, min_samples=3)
+K-means cluster sizes: {np.int32(0): np.int64(11), np.int32(1): np.int64(9), np.int32(2): np.int64(10)}
+DBSCAN labels/counts: {np.int64(-1): np.int64(3), np.int64(0): np.int64(9), np.int64(1): np.int64(9), np.int64(2): np.int64(9)}
+DBSCAN noise points: 3
+PCA explained variance ratio: [0.6044, 0.3956]
+
+Observation: K-means always assigns each observation to one of the requested three clusters. DBSCAN can mark observations as noise (-1) and does not require the number of clusters in advance. Results depend on eps and min_samples. These are synthetic mathematical groups, not validated customer categories.

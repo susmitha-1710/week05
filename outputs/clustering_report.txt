@@ -1,0 +1,13 @@
+Three-algorithm shopping clustering report
+Data: 90 synthetic observations, two features; seed=123.
+Preprocessing: StandardScaler fit on both features.
+Parameters: KMeans(k=3, n_init=10, random_state=42);
+AgglomerativeClustering(k=3, linkage='ward'); DBSCAN(eps=0.55, min_samples=5).
+PCA explained variance ratio: [0.6702, 0.3298]
+
+K-means label counts: {np.int32(0): np.int64(30), np.int32(1): np.int64(30), np.int32(2): np.int64(30)}
+Hierarchical label counts: {np.int64(0): np.int64(30), np.int64(1): np.int64(30), np.int64(2): np.int64(30)}
+DBSCAN label counts: {np.int64(0): np.int64(30), np.int64(1): np.int64(30), np.int64(2): np.int64(30)}
+
+Observation: K-means and Ward hierarchical clustering are configured to produce three groups, while DBSCAN determines dense regions from eps/min_samples and may label points as noise (-1). Scaling matters because visits and spending use different numeric ranges. PCA is used only to display the two-feature data; it does not establish that groups are real customer types.
+Limitation: synthetic data was generated with separated Gaussian clouds, so the visual structure is easier than many real-world datasets.

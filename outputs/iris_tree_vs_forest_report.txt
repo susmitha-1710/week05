@@ -1,0 +1,25 @@
+Tree vs Forest on Iris
+Dataset: sklearn Iris; seed=42; test_size=0.25
+Decision tree max_depth=3; random forest n_estimators=150
+
+Decision Tree accuracy: 0.8947
+              precision    recall  f1-score   support
+
+      setosa       1.00      1.00      1.00        12
+  versicolor       0.80      0.92      0.86        13
+   virginica       0.91      0.77      0.83        13
+
+    accuracy                           0.89        38
+   macro avg       0.90      0.90      0.90        38
+weighted avg       0.90      0.89      0.89        38
+
+Random Forest accuracy: 0.8947
+              precision    recall  f1-score   support
+
+      setosa       1.00      1.00      1.00        12
+  versicolor       0.80      0.92      0.86        13
+   virginica       0.91      0.77      0.83        13
+
+    accuracy                           0.89        38
+   macro avg       0.90      0.90      0.90        38
+weighted avg       0.90      0.89      0.89        38
