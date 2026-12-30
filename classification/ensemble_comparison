@@ -1,0 +1,61 @@
+"""Compare a tree, forest, AdaBoost and Gradient Boosting with stratified CV."""
+from pathlib import Path
+import matplotlib.pyplot as plt
+import numpy as np
+from sklearn.datasets import load_iris
+from sklearn.ensemble import RandomForestClassifier, AdaBoostClassifier, GradientBoostingClassifier
+from sklearn.model_selection import StratifiedKFold, cross_validate
+from sklearn.tree import DecisionTreeClassifier
+
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT / "outputs"
+OUT.mkdir(exist_ok=True)
+
+def main():
+    iris = load_iris()
+    X, y = iris.data, iris.target
+    cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+    models = {
+        "Decision Tree": DecisionTreeClassifier(max_depth=4, random_state=42),
+        "Random Forest": RandomForestClassifier(n_estimators=150, random_state=42),
+        "AdaBoost": AdaBoostClassifier(n_estimators=100, learning_rate=0.5, random_state=42),
+        "Gradient Boosting": GradientBoostingClassifier(n_estimators=100, learning_rate=0.1, random_state=42)
+    }
+    scoring = {"accuracy": "accuracy", "precision": "precision_macro",
+               "recall": "recall_macro", "f1": "f1_macro"}
+    rows, report = [], [
+        "Classification comparison – Iris dataset",
+        "5-fold StratifiedKFold; shuffle=True; random_state=42",
+        "Metrics are fold-averaged development CV results (not a final external test).", ""
+    ]
+    for name, model in models.items():
+        result = cross_validate(model, X, y, cv=cv, scoring=scoring, return_train_score=False)
+        row = {metric: float(np.mean(result[f"test_{metric}"])) for metric in scoring}
+        rows.append((name, row))
+        report.append(name)
+        for metric, value in row.items():
+            report.append(f"  Mean {metric}: {value:.4f}")
+        report.append("  Fold accuracy: " + ", ".join(f"{v:.4f}" for v in result["test_accuracy"]))
+        report.append("")
+    names = [x[0] for x in rows]
+    metrics = ["accuracy", "precision", "recall", "f1"]
+    x = np.arange(len(names))
+    width = 0.19
+    fig, ax = plt.subplots(figsize=(10, 5))
+    for i, metric in enumerate(metrics):
+        ax.bar(x + (i - 1.5) * width, [r[metric] for _, r in rows],
+               width=width, label=metric.capitalize())
+    ax.set_xticks(x, names, rotation=12)
+    ax.set_ylim(0.85, 1.01)
+    ax.set_ylabel("Mean cross-validation score")
+    ax.set_title("Iris: classification model comparison (5-fold CV)")
+    ax.legend()
+    fig.tight_layout()
+    fig.savefig(OUT / "ensemble_metrics.png", dpi=160)
+    plt.close(fig)
+    output = "\n".join(report)
+    print(output)
+    (OUT / "classification_report.txt").write_text(output, encoding="utf-8")
+
+if __name__ == "__main__":
+    main()
