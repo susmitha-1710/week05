@@ -1,0 +1,52 @@
+"""
+Sheet 3 walkthrough reproduction placeholder.
+
+The course clarification says to reuse the sample data/code already written in
+Sheet 3. Since that sheet was not provided here, this file contains a small,
+runnable demonstration of the same common hands-on workflow (load data, inspect,
+split, train, evaluate). Replace the marked demo section with the exact Sheet 3
+code and inputs if your instructor's walkthrough uses different material.
+"""
+from pathlib import Path
+import pandas as pd
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.metrics import accuracy_score, classification_report
+
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT / "outputs"
+OUT.mkdir(exist_ok=True)
+
+def main():
+    # --- Demo input: built-in Iris dataset (replace with Sheet 3 supplied input) ---
+    iris = load_iris(as_frame=True)
+    df = iris.frame.copy()
+    print("First five rows:")
+    print(df.head())
+    print("\nDataset shape:", df.shape)
+    print("\nMissing values:", int(df.isna().sum().sum()))
+
+    X = df[iris.feature_names]
+    y = df["target"]
+    X_train, X_test, y_train, y_test = train_test_split(
+        X, y, test_size=0.20, random_state=42, stratify=y
+    )
+    model = DecisionTreeClassifier(random_state=42, max_depth=3)
+    model.fit(X_train, y_train)
+    predictions = model.predict(X_test)
+    accuracy = accuracy_score(y_test, predictions)
+
+    report = (
+        "Sheet 3 walkthrough demo output\n"
+        "NOTE: Replace this demo with the exact Sheet 3 walkthrough if required.\n"
+        f"Dataset shape: {df.shape}\n"
+        f"Train rows: {len(X_train)}; test rows: {len(X_test)}\n"
+        f"Decision Tree test accuracy: {accuracy:.4f}\n\n"
+        + classification_report(y_test, predictions, target_names=iris.target_names)
+    )
+    print("\n" + report)
+    (OUT / "sheet3_walkthrough_output.txt").write_text(report, encoding="utf-8")
+
+if __name__ == "__main__":
+    main()
