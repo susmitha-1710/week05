@@ -1,0 +1,64 @@
+"""Generate 30 two-dimensional visit/spending points; compare K-means and DBSCAN."""
+from pathlib import Path
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.cluster import KMeans, DBSCAN
+from sklearn.decomposition import PCA
+from sklearn.preprocessing import StandardScaler
+
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT / "outputs"
+DATA = ROOT / "data"
+OUT.mkdir(exist_ok=True)
+DATA.mkdir(exist_ok=True)
+
+def main():
+    rng = np.random.default_rng(42)
+    # Synthetic visits/month and spending index; three generated clouds plus noise.
+    centers = np.array([[3, 25], [8, 70], [14, 45]], dtype=float)
+    parts = [rng.normal(loc=c, scale=[1.1, 8], size=(9, 2)) for c in centers]
+    points = np.vstack(parts)
+    points = np.vstack([points, [[1.0, 85.0], [17.0, 12.0], [10.0, 95.0]]])
+    df = pd.DataFrame(points, columns=["Visits_per_month", "Spending_index"])
+    df.to_csv(DATA / "shopping_30_points.csv", index=False)
+
+    scaled = StandardScaler().fit_transform(df)
+    km = KMeans(n_clusters=3, random_state=42, n_init=10)
+    km_labels = km.fit_predict(scaled)
+    db = DBSCAN(eps=0.65, min_samples=3)
+    db_labels = db.fit_predict(scaled)
+
+    pca = PCA(n_components=2, random_state=42)
+    coords = pca.fit_transform(scaled)
+    fig, axes = plt.subplots(1, 3, figsize=(14, 4))
+    axes[0].scatter(df.iloc[:, 0], df.iloc[:, 1], c="steelblue")
+    axes[0].set_title("Generated 30 shopping observations")
+    axes[0].set_xlabel("Visits/month"); axes[0].set_ylabel("Spending index")
+    axes[1].scatter(coords[:, 0], coords[:, 1], c=km_labels, cmap="viridis")
+    axes[1].set_title("K-means labels in PCA space")
+    axes[2].scatter(coords[:, 0], coords[:, 1], c=db_labels, cmap="viridis")
+    axes[2].set_title("DBSCAN labels in PCA space (-1 = noise)")
+    for ax in axes[1:]:
+        ax.set_xlabel("PCA 1"); ax.set_ylabel("PCA 2")
+    fig.tight_layout()
+    fig.savefig(OUT / "kmeans_dbscan_comparison.png", dpi=160)
+    plt.close(fig)
+
+    report = (
+        "30-point K-means vs DBSCAN experiment\n"
+        "Seed=42; KMeans(n_clusters=3, n_init=10); DBSCAN(eps=0.65, min_samples=3)\n"
+        f"K-means cluster sizes: {dict(zip(*np.unique(km_labels, return_counts=True)))}\n"
+        f"DBSCAN labels/counts: {dict(zip(*np.unique(db_labels, return_counts=True)))}\n"
+        f"DBSCAN noise points: {int(np.sum(db_labels == -1))}\n"
+        f"PCA explained variance ratio: {pca.explained_variance_ratio_.round(4).tolist()}\n\n"
+        "Observation: K-means always assigns each observation to one of the requested "
+        "three clusters. DBSCAN can mark observations as noise (-1) and does not require "
+        "the number of clusters in advance. Results depend on eps and min_samples. "
+        "These are synthetic mathematical groups, not validated customer categories.\n"
+    )
+    print(report)
+    (OUT / "kmeans_dbscan_report.txt").write_text(report, encoding="utf-8")
+
+if __name__ == "__main__":
+    main()
