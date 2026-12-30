@@ -1,0 +1,31 @@
+Classification comparison – Iris dataset
+5-fold StratifiedKFold; shuffle=True; random_state=42
+Metrics are fold-averaged development CV results (not a final external test).
+
+Decision Tree
+  Mean accuracy: 0.9533
+  Mean precision: 0.9572
+  Mean recall: 0.9533
+  Mean f1: 0.9531
+  Fold accuracy: 1.0000, 0.9667, 0.9333, 0.9667, 0.9000
+
+Random Forest
+  Mean accuracy: 0.9467
+  Mean precision: 0.9512
+  Mean recall: 0.9467
+  Mean f1: 0.9464
+  Fold accuracy: 0.9667, 0.9667, 0.9333, 0.9667, 0.9000
+
+AdaBoost
+  Mean accuracy: 0.9600
+  Mean precision: 0.9633
+  Mean recall: 0.9600
+  Mean f1: 0.9598
+  Fold accuracy: 1.0000, 0.9667, 0.9333, 1.0000, 0.9000
+
+Gradient Boosting
+  Mean accuracy: 0.9533
+  Mean precision: 0.9572
+  Mean recall: 0.9533
+  Mean f1: 0.9531
+  Fold accuracy: 1.0000, 0.9667, 0.9333, 0.9667, 0.9000
